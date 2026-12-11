@@ -99,7 +99,8 @@ class SpriteSet:
                     if img is not None:
                         img = apply_map(img, recolor) if recolor else img
                         if self.accessory and name in SHOWN_SHEETS:
-                            img = bake_sheet(img, config.SPRITE_SIZE, self.accessory, acc_dir)
+                            img = bake_sheet(img, config.SPRITE_SIZE, self.accessory, acc_dir,
+                                             centered=name == "sleep")
                         loaded[name] = img
         self._sources: dict[State, tuple[str, QImage]] = {}
         for state, names in FILES.items():

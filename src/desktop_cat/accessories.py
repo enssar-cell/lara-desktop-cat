@@ -138,7 +138,8 @@ def _col_tops(rows: list[bytes]) -> list[int | None]:
     return tops
 
 
-def _peaks(tops: list[int | None], xs: list[int]) -> list[tuple[int, int]]:
+def _peaks(tops: list[int | None], xs: list[int],
+           max_width: int = 10**6) -> list[tuple[int, int]]:
     """Profildeki tepeler (düzlükler dahil): (orta x, y); bölge kenarına değenler hariç."""
     out, i = [], 0
     while i < len(xs):
@@ -147,7 +148,7 @@ def _peaks(tops: list[int | None], xs: list[int]) -> list[tuple[int, int]]:
             j += 1
         if i > 0 and j < len(xs) - 1:
             y = tops[xs[i]]
-            if tops[xs[i - 1]] > y and tops[xs[j + 1]] > y:
+            if tops[xs[i - 1]] > y and tops[xs[j + 1]] > y and xs[j] - xs[i] < max_width:
                 out.append(((xs[i] + xs[j]) // 2, y))
         i = j + 1
     return out
@@ -169,24 +170,40 @@ def ears(img: QImage) -> tuple[tuple[int, int], tuple[int, int]] | None:
     if not near:
         x = min(xs, key=lambda x: (tops[x], x))
         return (x, tops[x]), (x, tops[x])
-    front = near[-1]
-    # arka kulak bölgenin dışında kalabilir (kuyruk kareyi genişletince): tüm tepelere bak
-    backs = [p for p in _peaks(tops, cols) if 0 < front[0] - p[0] <= 24
+    # ön kulak: en yüksek tepelerin (3 px tolerans) burna en yakını; yüz kenarındaki
+    # alçak çıkıntı kulak sanılmasın
+    best = min(y for _, y in near)
+    front = [p for p in near if p[1] <= best + 3][-1]
+    # arka kulak bölgenin dışında kalabilir (kuyruk kareyi genişletince): tüm tepelere bak;
+    # geniş düzlükler (kıvrılmış sırt) kulak değildir
+    backs = [p for p in _peaks(tops, cols, max_width=6) if 0 < front[0] - p[0] <= 24
              and abs(p[1] - front[1]) <= 3]
-    back = backs[-1] if backs else front
-    return back, front
+    if backs:
+        return backs[-1], front
+    # kıvrılıp uyurken öndeki kulak daha alçakta kalır: sağda, biraz aşağıdaki sivri tepe
+    fronts = [p for p in _peaks(tops, cols, max_width=6) if 0 < p[0] - front[0] <= 24
+              and abs(p[1] - front[1]) <= 6]
+    if fronts:
+        return front, fronts[-1]
+    return front, front
 
 
-def bake(frame: QImage, aid: str, folder: Path | None = None) -> QImage:
-    """Tek kareye aksesuarı çizer (kopya döner). Aksesuar kulaklara oturur, kürke gömülür."""
+def bake(frame: QImage, aid: str, folder: Path | None = None,
+         found: tuple[tuple[int, int], tuple[int, int]] | None = None,
+         centered: bool = False) -> QImage:
+    """Tek kareye aksesuarı çizer (kopya döner). Aksesuar kulaklara oturur, kürke gömülür.
+    found verilirse kulaklar yeniden aranmaz."""
     acc_img = accessory_image(aid, folder)
-    found = ears(frame) if acc_img is not None else None
+    if acc_img is None:
+        return frame
+    if found is None:
+        found = ears(frame)
     if found is None:
         return frame
     acc = ACCESSORIES[aid]
     (bx, by), (fx, fy) = found
     aw, ah = acc_img.width(), acc_img.height()
-    if acc.anchor == "ear":
+    if acc.anchor == "ear" and not centered:
         # arka kulağın ucunu kaplar
         x = round(bx + 1 - aw / 2)
         y = round(by + acc.dy - ah / 2)
@@ -215,11 +232,30 @@ def bake(frame: QImage, aid: str, folder: Path | None = None) -> QImage:
     return out
 
 
-def bake_sheet(sheet: QImage, n: int, aid: str, folder: Path | None = None) -> QImage:
+def _same_pose(a: list[int | None], b: list[int | None]) -> bool:
+    """İki karenin üst çizgisi en çok 2 px oynuyorsa aynı poz sayılır."""
+    if len(a) != len(b) or [v is None for v in a] != [v is None for v in b]:
+        return False
+    return all(abs(x - y) <= 2 for x, y in zip(a, b) if x is not None)
+
+
+def bake_sheet(sheet: QImage, n: int, aid: str, folder: Path | None = None,
+               centered: bool = False) -> QImage:
+    """centered: her aksesuar (kurdele, çiçek de) iki kulağın ortasına oturur (uyku)."""
     out = sheet.copy()
     p = QPainter(out)
     p.setCompositionMode(QPainter.CompositionMode_Source)
+    refs: list[tuple[list[int | None], tuple]] = []
     for i in range(sheet.width() // n):
-        p.drawImage(i * n, 0, bake(sheet.copy(i * n, 0, n, n), aid, folder))
+        frame = sheet.copy(i * n, 0, n, n)
+        tops = _col_tops(_alpha_rows(frame))
+        # neredeyse aynı kare (uykuda nefes almak gibi): kulaklar aynı yerde kalsın,
+        # yoksa tespit bir karede sırta kayar ve aksesuar zıplar
+        found = next((f for t, f in refs if _same_pose(t, tops)), None)
+        if found is None:
+            found = ears(frame)
+            if found is not None:
+                refs.append((tops, found))
+        p.drawImage(i * n, 0, bake(frame, aid, folder, found, centered))
     p.end()
     return out

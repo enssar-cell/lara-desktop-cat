@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtGui import QColor, QImage, QTransform
 
 from desktop_cat import config
 from desktop_cat.cat import State
@@ -299,4 +299,4 @@ def test_zzz_for_left_facing_mirrors_the_layout_not_the_letters(qapp):
                            if pm.toImage().pixelColor(x, y).alpha())
     assert count(right) == count(left)
     # harfler aynalanmadı: en alttaki harf, sağdakinin en alttaki harfiyle aynı desende
-    assert left.toImage() != right.toImage().mirrored(True, False)
+    assert left.toImage() != right.toImage().transformed(QTransform().scale(-1, 1))

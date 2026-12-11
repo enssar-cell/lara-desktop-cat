@@ -5,7 +5,7 @@ Ekranında dolaşır, pencerelerin üstüne zıplar, kenarlarına tırmanır, uy
 oyuncak fare kovalar. Kendi kedinin fotoğrafını verirsen onun renklerinde yeni bir kedi
 yaratabilirsin.
 
-![Sevilen Lara](docs/images/petting.png)
+![Lara yürüyor, pencereye zıplıyor, sevilince kalpler çıkıyor](docs/images/demo.gif)
 
 *English summary below.*
 
@@ -20,6 +20,8 @@ Kedi ekranda belirir, saatin yanındaki tepside de simgesi çıkar. Tepsi simges
 tıklayınca kontrol paneli açılır.
 
 ## Neler yapar
+
+![Sevilen Lara](docs/images/petting.png)
 
 - **Gezer:** yürür, koşar, pencerelerin üstüne zıplar, kenarlarına tırmanır, otururken
   patisini yalar, uyanınca gerinir.
@@ -68,17 +70,16 @@ python -m venv .venv
 .venv\Scripts\pythonw run.py
 ```
 
-Testler:
+Testler (her push'ta GitHub Actions'ta da çalışır):
 
 ```powershell
-.venv\Scripts\pip install pytest
+.venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\pytest tests -q
 ```
 
-Kendi `Lara.exe` zip'ini derlemek için (PyInstaller):
+Kendi `Lara.exe` zip'ini derlemek için (PyInstaller, `requirements-dev.txt` içinde):
 
 ```powershell
-.venv\Scripts\pip install pyinstaller
 powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
@@ -101,7 +102,9 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1
 | `src/desktop_cat/config.py` | Hızlar, süreler, olasılıklar: davranışı buradan ayarla |
 | `assets/sprites`, `assets/ui` | Kedi ve arayüz çizimleri |
 | `assets/sounds` | Ses dosyaları buraya (`meow*.wav`, `purr*.wav`); repoda ses yok |
-| `tools/` | Exe derleme ve sprite sheet içe aktarma araçları |
+| `tools/` | Exe derleme, demo GIF üretme ve sprite sheet içe aktarma araçları |
+| `requirements.txt` / `requirements-dev.txt` | Çalışma bağımlılığı (PySide6) / test, exe ve GIF araçları |
+| `.github/workflows/test.yml` | Windows'ta otomatik test |
 | `docs/antigravity-prompt-full.md` | Çizimleri üreten görsel yapay zekâ istemleri |
 | `tests/` | pytest testleri |
 

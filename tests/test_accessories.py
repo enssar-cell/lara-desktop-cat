@@ -1,4 +1,5 @@
 from pathlib import Path
+from PySide6.QtGui import QImage
 
 from desktop_cat import config
 from desktop_cat.accessories import (ACCESSORIES, SHOWN_SHEETS, accessory_image, bake,
@@ -89,3 +90,36 @@ def test_accessory_sits_on_the_head_in_every_shown_frame(qapp):
                 over = sum(1 for y in range(f.height()) for x in range(f.width())
                            if f.pixelColor(x, y).alpha() and out.pixel(x, y) != f.pixel(x, y))
                 assert over >= 3, (st.name, i, aid, over)
+
+
+def test_accessory_does_not_jump_while_sleeping(qapp):
+    """Uyku kareleri neredeyse aynı: aksesuar her karede aynı yerde (±1 px nefes)."""
+    from desktop_cat.accessories import bake_sheet
+    src = QImage(str(SPRITES / "sleep.png")).convertToFormat(QImage.Format_ARGB32)
+    n = src.height()
+    for aid in ACCESSORIES:
+        out = bake_sheet(src, n, aid)
+        boxes = []
+        for i in range(src.width() // n):
+            xs, ys = [], []
+            for y in range(n):
+                for x in range(n):
+                    if out.pixel(i * n + x, y) != src.pixel(i * n + x, y):
+                        xs.append(x); ys.append(y)
+            boxes.append((min(xs), min(ys)))
+        assert max(b[0] for b in boxes) - min(b[0] for b in boxes) <= 1, (aid, boxes)
+        assert max(b[1] for b in boxes) - min(b[1] for b in boxes) <= 1, (aid, boxes)
+
+
+def test_sleeping_accessory_is_centred_between_the_ears(qapp):
+    """Uyurken her aksesuar iki kulağın (x≈64 ve x≈87) ortasında."""
+    from desktop_cat.accessories import bake_sheet, ears
+    src = QImage(str(SPRITES / "sleep.png")).convertToFormat(QImage.Format_ARGB32)
+    n = src.height()
+    (bx, _), (fx, _) = ears(src.copy(0, 0, n, n))
+    assert fx - bx >= 15, (bx, fx)          # iki ayrı kulak bulundu
+    mid = (bx + fx) / 2
+    for aid in ACCESSORIES:
+        out = bake_sheet(src, n, aid, centered=True)
+        xs = [x for y in range(n) for x in range(n) if out.pixel(x, y) != src.pixel(x, y)]
+        assert abs((min(xs) + max(xs)) / 2 - mid) <= 2, (aid, min(xs), max(xs), mid)
