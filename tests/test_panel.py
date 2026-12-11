@@ -61,6 +61,9 @@ class _Actions:
         self.settings = settings
         self.applied.append(settings)
 
+    def set_language(self, code):
+        self.calls.append(("set_language", code))
+
 
 def test_panel_applies_every_change_live_including_size(qapp):
     from desktop_cat.panel import ControlPanel
@@ -151,3 +154,27 @@ def test_panel_read_keeps_the_friend_choice(qapp):
     p = ControlPanel(UiKit(ROOT / "assets/ui"), a)
     p.volume.setValue(70)
     assert p.read().friend == "pamuk" and p.read().volume == 70
+
+
+def test_language_button_asks_for_the_other_language(qapp):
+    from desktop_cat import i18n
+    from desktop_cat.panel import ControlPanel
+    a = _Actions()
+    p = ControlPanel(UiKit(ROOT / "assets/ui"), a)
+    assert p.lang_btn.text() == "Dil: Türkçe"
+    p.lang_btn.click()
+    assert a.calls[-1] == ("set_language", "en")
+
+
+def test_panel_in_english(qapp):
+    from desktop_cat import i18n
+    from desktop_cat.panel import ControlPanel
+    i18n.set_language("en")
+    try:
+        p = ControlPanel(UiKit(ROOT / "assets/ui"), _Actions())
+        p._tick()
+        assert p.status_label.text() == "Sleeping"
+        assert p.lang_btn.text() == "Language: English"
+        assert [lab.text() for lab in p.stats_labels] == ["Food 0", "Mice 0", "Pets 0", "Sleep 0 min"]
+    finally:
+        i18n.set_language("tr")

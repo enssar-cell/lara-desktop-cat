@@ -10,6 +10,7 @@ from PySide6.QtCore import QElapsedTimer, QPoint, QRect, QSize, Qt, QTimer, Sign
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget)
 
+from .i18n import t
 from .cat import State
 from .characters import NAME_MAX, Character, clean_name
 from .panel import Card, PanelActions, PixelButton, PixelCheck, PixelWindow, _label
@@ -36,8 +37,8 @@ class PhotoView(QWidget):
 
     def set_image(self, img: QImage | None) -> None:
         self.image = img
-        self.setToolTip("Kedinin tüyüne tıkla: renk oradan alınır" if img else
-                        "Fotoğraf seçmek için tıkla")
+        self.setToolTip(t("Kedinin tüyüne tıkla: renk oradan alınır") if img else
+                        t("Fotoğraf seçmek için tıkla"))
         self.update()
 
     def _target(self) -> QRect:
@@ -53,7 +54,7 @@ class PhotoView(QWidget):
         if self.image is None:
             p.setPen(QColor(TEXT_SOFT))
             p.setFont(pixel_font(10))
-            p.drawText(self.rect(), Qt.AlignCenter, "Kedinin\nfotoğrafını\nseçmek için tıkla")
+            p.drawText(self.rect(), Qt.AlignCenter, t("Kedinin\nfotoğrafını\nseçmek için tıkla"))
             return
         p.setRenderHint(QPainter.SmoothPixmapTransform, True)
         p.drawImage(self._target(), self.image)
@@ -151,10 +152,10 @@ class PixelLineEdit(QLineEdit):
 
 class CatEditor(PixelWindow):
     saved = Signal(object)            # kaydedilen Character
-    NEW = Character("yeni", "Yeni kedi")
 
     def __init__(self, kit: UiKit, actions: PanelActions, parent=None):
-        super().__init__(kit, "Yeni kedi", parent)
+        super().__init__(kit, t("Yeni kedi"), parent)
+        self.NEW = Character("yeni", t("Yeni kedi"))   # dil seçildikten sonra
         self.actions = actions
         self.editing: Character | None = None
         self.photo: QImage | None = None
@@ -164,7 +165,7 @@ class CatEditor(PixelWindow):
         self.stripes, self.white = True, False
 
         root = self.frame_layout()
-        top, self.title = self.header("Yeni kedi")
+        top, self.title = self.header(t("Yeni kedi"))
         root.addLayout(top)
 
         row = QHBoxLayout()
@@ -174,7 +175,7 @@ class CatEditor(PixelWindow):
         self.photo_view.picked.connect(self.pick_at)
         self.photo_view.browse.connect(self.browse)
         left.addWidget(self.photo_view)
-        self.browse_btn = PixelButton(kit, "Fotoğraf seç", small=True)
+        self.browse_btn = PixelButton(kit, t("Fotoğraf seç"), small=True)
         self.browse_btn.clicked.connect(self.browse)
         left.addWidget(self.browse_btn)
         left.addStretch(1)
@@ -187,22 +188,22 @@ class CatEditor(PixelWindow):
         self.preview = CatPreview()
         cl.addWidget(self.preview, 0, Qt.AlignCenter)
         right.addWidget(card)
-        right.addWidget(_label("Fotoğrafta tüye tıkla:", 9, soft=True))
+        right.addWidget(_label(t("Fotoğrafta tüye tıkla:"), 9, soft=True))
         swatches = QHBoxLayout()
-        self.main_btn = SwatchButton(kit, "Ana renk")
-        self.dark_btn = SwatchButton(kit, "Koyu renk")
-        self.main_btn.setToolTip("Kedinin genel tüy rengi")
-        self.dark_btn.setToolTip("Tüyün gölgeli, koyu tonu")
+        self.main_btn = SwatchButton(kit, t("Ana renk"))
+        self.dark_btn = SwatchButton(kit, t("Koyu renk"))
+        self.main_btn.setToolTip(t("Kedinin genel tüy rengi"))
+        self.dark_btn.setToolTip(t("Tüyün gölgeli, koyu tonu"))
         self.main_btn.setAutoExclusive(True)
         self.dark_btn.setAutoExclusive(True)
         self.main_btn.setChecked(True)
         swatches.addWidget(self.main_btn)
         swatches.addWidget(self.dark_btn)
         right.addLayout(swatches)
-        self.stripes_btn = PixelCheck(kit, "Çizgili")
-        self.stripes_btn.setToolTip("Tekir çizgileri")
-        self.white_btn = PixelCheck(kit, "Beyaz göğüs/pati")
-        self.white_btn.setToolTip("Göğüs, ağız, pati uçları ve karın beyaz")
+        self.stripes_btn = PixelCheck(kit, t("Çizgili"))
+        self.stripes_btn.setToolTip(t("Tekir çizgileri"))
+        self.white_btn = PixelCheck(kit, t("Beyaz göğüs/pati"))
+        self.white_btn.setToolTip(t("Göğüs, ağız, pati uçları ve karın beyaz"))
         self.stripes_btn.toggled.connect(self._pattern_changed)
         self.white_btn.toggled.connect(self._pattern_changed)
         right.addWidget(self.stripes_btn)
@@ -212,9 +213,9 @@ class CatEditor(PixelWindow):
         root.addLayout(row)
 
         name_row = QHBoxLayout()
-        name_row.addWidget(_label("İsim", 10))
+        name_row.addWidget(_label(t("İsim"), 10))
         self.name_edit = PixelLineEdit(kit)
-        self.name_edit.setPlaceholderText("ör. Pamuk")
+        self.name_edit.setPlaceholderText(t("ör. Pamuk"))
         self.name_edit.textChanged.connect(self._update_buttons)
         name_row.addWidget(self.name_edit, 1)
         root.addLayout(name_row)
@@ -226,9 +227,9 @@ class CatEditor(PixelWindow):
 
         bottom = QHBoxLayout()
         bottom.addStretch(1)
-        self.cancel_btn = PixelButton(kit, "İptal", small=True)
+        self.cancel_btn = PixelButton(kit, t("İptal"), small=True)
         self.cancel_btn.clicked.connect(self.hide)
-        self.create_btn = PixelButton(kit, "Oluştur", small=True)
+        self.create_btn = PixelButton(kit, t("Oluştur"), small=True)
         self.create_btn.clicked.connect(self._save)
         bottom.addWidget(self.cancel_btn)
         bottom.addWidget(self.create_btn)
@@ -245,10 +246,10 @@ class CatEditor(PixelWindow):
         self._photo_changed = False
         self.warning.hide()
         self.main_btn.setChecked(True)
-        text = "Kedini düzenle" if c else "Yeni kedi"
+        text = t("Kedini düzenle") if c else t("Yeni kedi")
         self.setWindowTitle(text)
         self.title.setPixmap(QPixmap.fromImage(self.kit.name_title(text)))
-        self.create_btn.setText("Kaydet" if c else "Oluştur")
+        self.create_btn.setText(t("Kaydet") if c else t("Oluştur"))
 
     def open_new(self, near: QWidget | None = None) -> None:
         self._reset(None)
@@ -270,15 +271,15 @@ class CatEditor(PixelWindow):
 
     # --- fotoğraf ve renkler ----------------------------------------------------------
     def browse(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Kedinin fotoğrafı", str(Path.home()),
-                                              PHOTO_FILTER)
+        path, _ = QFileDialog.getOpenFileName(self, t("Kedinin fotoğrafı"), str(Path.home()),
+                                              t(PHOTO_FILTER))
         if path:
             self.set_photo(Path(path))
 
     def set_photo(self, path: Path) -> bool:
         img = load_photo(path)
         if img is None:
-            self.warning.setText("Bu dosya açılamadı. PNG ya da JPG bir fotoğraf seç.")
+            self.warning.setText(t("Bu dosya açılamadı. PNG ya da JPG bir fotoğraf seç."))
             self.warning.show()
             self._update_buttons()
             return False
@@ -345,11 +346,11 @@ class CatEditor(PixelWindow):
             c = self.actions.save_character(self.editing, name, self.main, self.dark, photo,
                                             self.stripes, self.white)
         except ValueError:
-            self.warning.setText("Bu kedi silinmiş; kaydedilemedi.")
+            self.warning.setText(t("Bu kedi silinmiş; kaydedilemedi."))
             self.warning.show()
             return
         except OSError:
-            self.warning.setText("Kaydedilemedi (disk ya da izin sorunu). Tekrar dene.")
+            self.warning.setText(t("Kaydedilemedi (disk ya da izin sorunu). Tekrar dene."))
             self.warning.show()
             return
         self.hide()

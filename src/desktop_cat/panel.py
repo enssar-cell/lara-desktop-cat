@@ -14,6 +14,8 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QGridLayout, QHBoxLayout,
                                QLabel, QSlider, QVBoxLayout, QWidget)
 
+from . import i18n
+from .i18n import t
 from .cat import STATUS, State
 from . import config
 from .characters import Character
@@ -39,6 +41,7 @@ class PanelActions(Protocol):
     def is_visible(self) -> bool: ...
     def apply(self, settings: Settings) -> None: ...
     def quit(self) -> None: ...
+    def set_language(self, code: str) -> None: ...
     def status(self) -> tuple[State, float]: ...
     def today_stats(self) -> dict[str, float]: ...
     def remind_kind(self) -> str: ...
@@ -345,7 +348,7 @@ class ControlPanel(PixelWindow):
         top.addStretch(1)
         close = PixelButton(kit, "X", small=True)
         close.setFixedSize(30, 26)
-        close.setToolTip("Paneli kapat")
+        close.setToolTip(t("Paneli kapat"))
         close.clicked.connect(self.hide)
         top.addWidget(close, 0, Qt.AlignTop)
         root.addLayout(top)
@@ -364,14 +367,14 @@ class ControlPanel(PixelWindow):
         self.status_label = _label("", 13)
         col.addWidget(self.status_label)
         col.addStretch(1)
-        self.change_btn = PixelButton(kit, "Karakter değiştir", "paw", small=True)
+        self.change_btn = PixelButton(kit, t("Karakter değiştir"), "paw", small=True)
         self.change_btn.clicked.connect(self.characters_requested.emit)
         col.addWidget(self.change_btn, 0, Qt.AlignLeft)
         cl.addLayout(col, 1)
         root.addWidget(card)
 
         # bugünün istatistikleri
-        root.addWidget(_label("BUGÜN", 9, soft=True))
+        root.addWidget(_label(t("BUGÜN"), 9, soft=True))
         sg = QGridLayout()
         sg.setHorizontalSpacing(12)
         sg.setVerticalSpacing(2)
@@ -381,16 +384,16 @@ class ControlPanel(PixelWindow):
         root.addLayout(sg)
 
         # eylemler
-        root.addWidget(_label("EYLEMLER", 9, soft=True))
+        root.addWidget(_label(t("EYLEMLER"), 9, soft=True))
         grid = QGridLayout()
         grid.setSpacing(8)
-        self.visible_btn = PixelButton(kit, "Gizle", "paw")
+        self.visible_btn = PixelButton(kit, t("Gizle"), "paw")
         buttons = [
-            (PixelButton(kit, "Mama ver", "food"), actions.give_food),
-            (PixelButton(kit, "Oyuncak at", "toy"), actions.throw_toy),
-            (PixelButton(kit, "Uyut", "sleep"), actions.sleep),
-            (PixelButton(kit, "Uyandır", "wake"), actions.wake),
-            (PixelButton(kit, "Yanıma gel", "paw"), actions.call),
+            (PixelButton(kit, t("Mama ver"), "food"), actions.give_food),
+            (PixelButton(kit, t("Oyuncak at"), "toy"), actions.throw_toy),
+            (PixelButton(kit, t("Uyut"), "sleep"), actions.sleep),
+            (PixelButton(kit, t("Uyandır"), "wake"), actions.wake),
+            (PixelButton(kit, t("Yanıma gel"), "paw"), actions.call),
             (self.visible_btn, self._toggle_visible),
         ]
         for i, (b, fn) in enumerate(buttons):
@@ -399,54 +402,59 @@ class ControlPanel(PixelWindow):
         root.addLayout(grid)
 
         # ayarlar
-        root.addWidget(_label("AYARLAR", 9, soft=True))
+        root.addWidget(_label(t("AYARLAR"), 9, soft=True))
         st = actions.settings
         sg = QGridLayout()
         sg.setHorizontalSpacing(10)
         sg.setVerticalSpacing(8)
         sg.setColumnStretch(1, 1)
 
-        self.sound = PixelCheck(kit, "Ses")
+        self.sound = PixelCheck(kit, t("Ses"))
         self.volume = PixelSlider(kit, 0, 100, 5)
         self.volume_label = _label("", 9, soft=True)
         sg.addWidget(self.sound, 0, 0)
         sg.addWidget(self.volume, 0, 1)
         sg.addWidget(self.volume_label, 0, 2)
 
-        self.reminders = PixelCheck(kit, "Mola")
+        self.reminders = PixelCheck(kit, t("Mola"))
         self.break_min = PixelSlider(kit, 10, 120, 5)
         self.break_label = _label("", 9, soft=True)
         sg.addWidget(self.reminders, 1, 0)
         sg.addWidget(self.break_min, 1, 1)
         sg.addWidget(self.break_label, 1, 2)
 
-        sg.addWidget(_label("Hareket", 10), 2, 0)
+        sg.addWidget(_label(t("Hareket"), 10), 2, 0)
         self.activity_group = QButtonGroup(self)
         row = QHBoxLayout()
         row.setSpacing(4)
-        for key, text in (("sakin", "Sakin"), ("normal", "Normal"), ("hareketli", "Hareketli")):
+        for key, text in (("sakin", t("Sakin")), ("normal", t("Normal")), ("hareketli", t("Hareketli"))):
             b = PixelButton(kit, text, checkable=True, small=True)
             b.setProperty("key", key)
             self.activity_group.addButton(b)
             row.addWidget(b)
         sg.addLayout(row, 2, 1, 1, 2)
 
-        sg.addWidget(_label("Boy", 10), 3, 0)
+        sg.addWidget(_label(t("Boy"), 10), 3, 0)
         self.size = PixelSlider(kit, config.SIZE_MIN, config.SIZE_MAX, 5)
         self.size_label = _label("", 9, soft=True)
         sg.addWidget(self.size, 3, 1)
         sg.addWidget(self.size_label, 3, 2)
 
-        self.hunger = PixelCheck(kit, "Acıkınca mama istesin")
+        self.hunger = PixelCheck(kit, t("Acıkınca mama istesin"))
         sg.addWidget(self.hunger, 4, 0, 1, 3)
-        self.autostart = PixelCheck(kit, "Windows açılınca başlasın")
+        self.autostart = PixelCheck(kit, t("Windows açılınca başlasın"))
         sg.addWidget(self.autostart, 5, 0, 1, 3)
         root.addLayout(sg)
 
         bottom = QHBoxLayout()
+        self.lang_btn = PixelButton(kit, t("Dil: Türkçe"), small=True)
+        self.lang_btn.setToolTip(t("Dili değiştir (uygulama yeniden başlar)"))
+        self.lang_btn.clicked.connect(
+            lambda: actions.set_language("en" if i18n.LANG == "tr" else "tr"))
+        bottom.addWidget(self.lang_btn)
         bottom.addStretch(1)
-        self.quit_btn = PixelButton(kit, "Kapat", small=True)
-        self.quit_btn.setToolTip("Uygulamayı kapat")
+        self.quit_btn = PixelButton(kit, t("Kapat"), small=True)
+        self.quit_btn.setToolTip(t("Uygulamayı kapat"))
         self.quit_btn.clicked.connect(actions.quit)
         bottom.addWidget(self.quit_btn)
         root.addLayout(bottom)
@@ -470,7 +478,7 @@ class ControlPanel(PixelWindow):
         c = self.actions.character()
         kit = self.kit
         self.setWindowTitle(c.name)
-        self.now_label.setText(f"{c.name} şu an")
+        self.now_label.setText(t("{name} şu an", name=c.name))
         if c.builtin and kit.has("title"):
             self.title.setPixmap(QPixmap.fromImage(kit.scaled("title")))
         else:
@@ -513,9 +521,9 @@ class ControlPanel(PixelWindow):
                         character=self.actions.character().id)
 
     def _update_labels(self) -> None:
-        self.volume_label.setText(f"%{self.volume.value()}")
-        self.break_label.setText(f"{self.break_min.value()} dk")
-        self.size_label.setText(f"%{self.size.value()}")
+        self.volume_label.setText(t("%{n}", n=self.volume.value()))
+        self.break_label.setText(t("{n} dk", n=self.break_min.value()))
+        self.size_label.setText(t("%{n}", n=self.size.value()))
         self.volume.setEnabled(self.sound.isChecked())
         self.break_min.setEnabled(self.reminders.isChecked())
 
@@ -532,11 +540,11 @@ class ControlPanel(PixelWindow):
     def _tick(self) -> None:
         state, _t = self.actions.status()
         shown = self.actions.is_visible()
-        text = STATUS.get(state, "")
+        text = t(STATUS.get(state, ""))
         if state == State.REMIND and self.actions.remind_kind() == "food":
-            text = "Acıktı"
-        self.status_label.setText(text if shown else "Saklanıyor")
-        self.visible_btn.setText("Gizle" if shown else "Göster")
+            text = t("Acıktı")
+        self.status_label.setText(text if shown else t("Saklanıyor"))
+        self.visible_btn.setText(t("Gizle") if shown else t("Göster"))
         for lab, text in zip(self.stats_labels, today_parts(self.actions.today_stats())):
             lab.setText(text)
         self.status_view.update()

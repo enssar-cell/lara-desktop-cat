@@ -86,3 +86,16 @@ def test_accessories_setting_roundtrip_and_bad_values(tmp_path):
     assert Settings.load(p).accessories == {"lara": "tac"}
     p.write_text(json.dumps({"accessories": {"lara": 5, "x": "tac"}}), encoding="utf-8")
     assert Settings.load(p).accessories == {"x": "tac"}
+
+
+def test_language_default_empty_and_roundtrip(tmp_path):
+    p = tmp_path / "s.json"
+    assert Settings.load(p).language == ""          # boş: sistem dilinden seçilir
+    Settings(language="en").save(p)
+    assert Settings.load(p).language == "en"
+
+
+def test_unknown_language_is_ignored(tmp_path):
+    p = tmp_path / "s.json"
+    Settings(language="xx").save(p)
+    assert Settings.load(p).language == ""

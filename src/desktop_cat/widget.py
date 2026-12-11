@@ -8,6 +8,7 @@ from PySide6.QtCore import QElapsedTimer, Qt, QTimer
 from PySide6.QtGui import QCursor, QGuiApplication, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
+from .i18n import t
 from . import config
 from .activity import Activity
 from .bubble import Bubble
@@ -236,9 +237,9 @@ class CatWidget(QWidget):
         if self.cat.state == State.REMIND:
             if self._bubble is None:
                 if self.cat.remind_kind == "food":
-                    self._bubble = Bubble("Karnım acıktı!", "mama ver · tıkla: sonra")
+                    self._bubble = Bubble(t("Karnım acıktı!"), t("mama ver · tıkla: sonra"))
                 else:
-                    self._bubble = Bubble("Mola zamanı!", "kalk biraz gerin · tıkla: ertele")
+                    self._bubble = Bubble(t("Mola zamanı!"), t("kalk biraz gerin · tıkla: ertele"))
                 self._bubble.show()
             self._bubble.place_above(self.cat.body.x, self.cat.body.y - config.CAT_SIZE * 0.8)
         elif self._bubble is not None:

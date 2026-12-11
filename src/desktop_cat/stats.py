@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Callable
 
+from .i18n import t
 from . import config
 
 KEYS = ("food", "catch", "pet", "sleep_min", "meow")
@@ -84,9 +85,9 @@ def count_events(stats: Stats, events, state, dt: float, sleep: bool = True) -> 
 
 def today_parts(c: dict[str, float]) -> list[str]:
     m = int(c.get("sleep_min", 0))
-    sleep = f"{m // 60} sa {m % 60} dk" if m >= 60 else f"{m} dk"
-    return [f"Mama {int(c.get('food', 0))}", f"Fare {int(c.get('catch', 0))}",
-            f"Sevilme {int(c.get('pet', 0))}", f"Uyku {sleep}"]
+    sleep = t("{h} sa {m} dk", h=m // 60, m=m % 60) if m >= 60 else t("{n} dk", n=m)
+    return [t("Mama {n}", n=int(c.get("food", 0))), t("Fare {n}", n=int(c.get("catch", 0))),
+            t("Sevilme {n}", n=int(c.get("pet", 0))), t("Uyku {d}", d=sleep)]
 
 
 def format_today(c: dict[str, float]) -> str:

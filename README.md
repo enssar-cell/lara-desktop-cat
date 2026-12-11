@@ -1,66 +1,70 @@
-# Lara — masaüstü kedisi 🐾
+# Lara — a desktop cat 🐾
 
-Windows masaüstünde yaşayan pixel art bir kedi. Adı **Lara**; gerçek bir kediden esinlendi.
-Ekranında dolaşır, pencerelerin üstüne zıplar, kenarlarına tırmanır, uyur, mama ister,
-oyuncak fare kovalar. Kendi kedinin fotoğrafını verirsen onun renklerinde yeni bir kedi
-yaratabilirsin.
+A pixel-art cat that lives on your Windows desktop. Her name is **Lara**, and she's based on a
+real cat. She walks around your screen, jumps onto windows and climbs their edges, naps,
+asks for food and chases a toy mouse. Give it a photo of your own cat and it makes a new cat
+in your cat's colours.
 
-![Lara yürüyor, pencereye zıplıyor, sevilince kalpler çıkıyor](docs/images/demo.gif)
+![Lara walks, jumps onto a window and gets petted](docs/images/demo.gif)
 
-*English summary below.*
+The app speaks **English** and **Turkish**. It picks your system language the first time it
+starts; switch any time with the **Language** button in the panel.
 
-## İndir ve çalıştır
+*Türkçe açıklama aşağıda.*
 
-1. [Releases](../../releases) sayfasından son `Lara-….zip` dosyasını indir.
-2. Bir klasöre aç, `Lara.exe`'ye çift tıkla. Python kurmana gerek yok.
-3. Windows "tanınmayan uygulama" uyarısı gösterirse: **Ek bilgi → Yine de çalıştır**
-   (exe imzalı değil).
+## Download and run
 
-Kedi ekranda belirir, saatin yanındaki tepside de simgesi çıkar. Tepsi simgesine
-tıklayınca kontrol paneli açılır.
+1. Download the latest `Lara-….zip` from the [Releases](../../releases) page.
+2. Unzip it and double-click `Lara.exe`. No Python needed.
+3. If Windows shows an "unrecognised app" warning: **More info → Run anyway**
+   (the exe isn't signed).
 
-## Neler yapar
+The cat appears on your screen and her icon shows up in the tray next to the clock.
+Click the tray icon to open the control panel.
 
-![Sevilen Lara](docs/images/petting.png)
+## What she does
 
-- **Gezer:** yürür, koşar, pencerelerin üstüne zıplar, kenarlarına tırmanır, otururken
-  patisini yalar, uyanınca gerinir.
-- **İmleçle oynar:** imleç yakındaysa yanına gelir; bazen pusuya yatıp üstüne atılır.
-  Fareyle tutup taşıyabilirsin.
-- **Sevme:** fareyi tıklamadan kedinin üstünde gezdirince oturur, mırlar ve başından
-  kalpler yükselir.
-- **Mama ve oyuncak:** panelden mama kabı koy ya da oyuncak fare at.
-- **Acıkır:** son mamadan 3 saat sonra ekranın ortasına gelip "Karnım acıktı!" der.
-- **Gün düzeni:** gece daha çok uyur. 3 dakika bilgisayara dokunmazsan o da uyur.
-- **Mola hatırlatıcısı:** uzun süre aralıksız çalışınca "Mola zamanı!" diye miyavlar.
-- **Bugün:** panelde günün mama, yakalanan fare, sevilme ve uyku sayıları.
+- **Gets around:** walks, runs, jumps onto windows, climbs their edges, grooms her paw while
+  sitting and stretches when she wakes up.
+- **Plays with your cursor:** comes over when the cursor is near, and sometimes crouches and
+  pounces on it. Grab her with the mouse to carry her.
+- **Petting:** move the mouse over her without clicking; she sits down, purrs and hearts
+  float up from her head.
+- **Food and toys:** put down a food bowl or throw a toy mouse from the panel.
+- **Gets hungry:** 3 hours after her last meal she comes to the middle of the screen and says
+  "I'm hungry!".
+- **Daily rhythm:** sleeps more at night. Leave the computer alone for 3 minutes and she
+  naps too.
+- **Break reminder:** after a long stretch of work she meows "Break time!".
+- **Today:** the panel counts today's meals, mice caught, pets and sleep.
 
-![Kontrol paneli](docs/images/panel.png)
+![Lara being petted](docs/images/petting.png)
 
-### Kendi kedin
+![Control panel](docs/images/panel.png)
 
-Panelde **Karakter değiştir → + Yeni kedi**: kedinin fotoğrafını seç, renkler kendiliğinden
-önerilir (istersen fotoğrafa tıklayıp düzelt), bir isim ver. "Çizgili" ve
-"Beyaz göğüs/pati" seçenekleriyle deseni ayarla.
+### Your own cat
 
-- **Paylaş:** kedini **Dışa aktar** ile tek bir `.kedi` dosyası yap; arkadaşın **İçe al**
-  ile kendi Lara'sına ekler.
-- **Arkadaş kedi:** ikinci bir kedi seç, ikisi birlikte dolaşsın.
-- **Aksesuar:** kurdele, taç, çiçek ya da parti şapkası.
+In the panel: **Change character → + New cat**. Pick a photo of your cat; the colours are
+suggested for you (click the photo to fine-tune them), then give it a name. Use the
+"Striped" and "White chest/paws" options to set the pattern.
 
-![Karakterler](docs/images/characters.png)
-![Desenler](docs/images/patterns.png)
-![Aksesuarlar](docs/images/accessories.png)
+- **Share:** **Export** your cat as a single `.kedi` file; a friend adds it with **Import**.
+- **Friend cat:** pick a second cat and the two walk around together.
+- **Accessories:** a bow, a crown, a flower or a party hat.
 
-### Gizlilik
+![Characters](docs/images/characters.png)
+![New cat from a photo](docs/images/editor.png)
+![Patterns](docs/images/patterns.png)
+![Accessories](docs/images/accessories.png)
 
-İnternete hiçbir şey göndermez. Ayarlar, kediler ve istatistikler yalnızca senin
-bilgisayarında, `%APPDATA%\desktop-cat\` içinde durur. Fotoğrafın küçültülmüş bir kopyası
-da orada saklanır.
+### Privacy
 
-## Kaynak koddan çalıştırma
+Nothing is sent to the internet. Settings, cats and stats stay on your computer in
+`%APPDATA%\desktop-cat\`, together with a small copy of your cat's photo.
 
-Python 3.11+ ve Windows gerekir.
+## Running from source
+
+Needs Windows and Python 3.11+.
 
 ```powershell
 git clone https://github.com/enssar-cell/lara-desktop-cat.git
@@ -70,70 +74,70 @@ python -m venv .venv
 .venv\Scripts\pythonw run.py
 ```
 
-Testler (her push'ta GitHub Actions'ta da çalışır):
+Tests (they also run on GitHub Actions for every push):
 
 ```powershell
 .venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\pytest tests -q
 ```
 
-Kendi `Lara.exe` zip'ini derlemek için (PyInstaller, `requirements-dev.txt` içinde):
+To build your own `Lara.exe` zip (PyInstaller, listed in `requirements-dev.txt`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
-`dist\Lara\Lara.exe` ve paylaşmak için `dist\Lara-YYYYMMDD.zip` oluşur.
+This creates `dist\Lara\Lara.exe` and `dist\Lara-YYYYMMDD.zip` for sharing.
 
-## Repoda neler var
+## What's in the repo
 
-| Yol | İçerik |
+| Path | Contents |
 |---|---|
-| `run.py` | Uygulamayı başlatır |
-| `src/desktop_cat/cat.py` | Kedinin davranışı (durum makinesi; Qt'siz, test edilebilir) |
-| `src/desktop_cat/physics.py` | Pencere kenarları, zemin, zıplama ve tırmanma hedefleri |
-| `src/desktop_cat/widget.py` | Ekrandaki şeffaf kedi penceresi, Zzz, kalpler, eşyalar |
-| `src/desktop_cat/sprites.py` | Çizimleri yükler, böler, büyütür, aynalar |
-| `src/desktop_cat/recolor.py`, `photo.py` | Fotoğraftan renk önerisi ve kediyi yeniden boyama |
-| `src/desktop_cat/characters.py`, `roster.py`, `share.py` | Karakterler, kaydetme, `.kedi` paylaşımı |
-| `src/desktop_cat/panel.py`, `character_window.py`, `cat_editor.py`, `ui_kit.py` | Pixel art kontrol paneli ve pencereler |
-| `src/desktop_cat/stats.py`, `routine.py`, `friend.py`, `accessories.py`, `hearts.py` | İstatistik, açlık/gece, arkadaş kedi, aksesuar, kalpler |
-| `src/desktop_cat/winapi.py`, `activity.py` | Windows pencere listesi, klavye/boşta kalma takibi |
-| `src/desktop_cat/config.py` | Hızlar, süreler, olasılıklar: davranışı buradan ayarla |
-| `assets/sprites`, `assets/ui` | Kedi ve arayüz çizimleri |
-| `assets/sounds` | Ses dosyaları buraya (`meow*.wav`, `purr*.wav`); repoda ses yok |
-| `tools/` | Exe derleme, demo GIF üretme ve sprite sheet içe aktarma araçları |
-| `requirements.txt` / `requirements-dev.txt` | Çalışma bağımlılığı (PySide6) / test, exe ve GIF araçları |
-| `.github/workflows/test.yml` | Windows'ta otomatik test |
-| `docs/antigravity-prompt-full.md` | Çizimleri üreten görsel yapay zekâ istemleri |
-| `tests/` | pytest testleri |
+| `run.py` | Starts the app |
+| `src/desktop_cat/cat.py` | The cat's behaviour (a state machine; no Qt, easy to test) |
+| `src/desktop_cat/physics.py` | Window edges, floor, jump and climb targets |
+| `src/desktop_cat/widget.py` | The transparent cat window on screen, Zzz, hearts, items |
+| `src/desktop_cat/sprites.py` | Loads, slices, scales and mirrors the drawings |
+| `src/desktop_cat/recolor.py`, `photo.py` | Colour suggestions from a photo and recolouring the cat |
+| `src/desktop_cat/characters.py`, `roster.py`, `share.py` | Characters, saving, `.kedi` sharing |
+| `src/desktop_cat/panel.py`, `character_window.py`, `cat_editor.py`, `ui_kit.py` | Pixel-art control panel and windows |
+| `src/desktop_cat/i18n.py` | English translations of the interface (the code's source text is Turkish) |
+| `src/desktop_cat/stats.py`, `routine.py`, `friend.py`, `accessories.py`, `hearts.py` | Stats, hunger/night, friend cat, accessories, hearts |
+| `src/desktop_cat/winapi.py`, `activity.py` | Windows window list, keyboard/idle tracking |
+| `src/desktop_cat/config.py` | Speeds, timings, chances: tune her behaviour here |
+| `assets/sprites`, `assets/ui` | Cat and interface drawings |
+| `assets/sounds` | Put sound files here (`meow*.wav`, `purr*.wav`); the repo ships no sounds |
+| `tools/` | Exe build, demo GIF and sprite sheet import tools |
+| `requirements.txt` / `requirements-dev.txt` | Runtime dependency (PySide6) / test, exe and GIF tools |
+| `.github/workflows/test.yml` | Automatic tests on Windows |
+| `docs/antigravity-prompt-full.md` | The image-AI prompts used to make the drawings |
+| `tests/` | pytest tests |
 
-**Ses:** repoda ses dosyası yok, kedi sessiz miyavlar. Kendi `.wav` dosyalarını
-`assets/sounds/` içine `meow_1.wav`, `meow_2.wav`… (mırlama için `purr_1.wav`) adlarıyla
-koyarsan çalar.
+**Sound:** the repo has no sound files, so she meows silently. Drop your own `.wav` files into
+`assets/sounds/` as `meow_1.wav`, `meow_2.wav`… (and `purr_1.wav` for purring) and they play.
 
-## Nasıl yapıldı
+**Adding a language:** add a dictionary like `EN` in `src/desktop_cat/i18n.py` and list it in
+`LANGUAGES`. A test checks that every interface text has a translation.
 
-Kod [Claude Code](https://claude.com/claude-code) ile birlikte yazıldı. Çizimler Google
-Antigravity'de üretilip `tools/` içindeki araçlarla temizlendi; kullanılan istemler
-`docs/antigravity-prompt-full.md` içinde.
+## How it was made
 
-## Lisans
+The code was written together with [Claude Code](https://claude.com/claude-code). The drawings
+were generated in Google Antigravity and cleaned up with the tools in `tools/`; the prompts
+are in `docs/antigravity-prompt-full.md`.
 
-[MIT](LICENSE). Kullan, değiştir, kendi kedini yap. 🐈
+## License
+
+[MIT](LICENSE). Use it, change it, make your own cat. 🐈
 
 ---
 
-## English
+## Türkçe
 
-**Lara** is a pixel-art desktop cat for Windows. She walks around your screen, jumps onto and
-climbs windows, naps, asks for food, chases a toy mouse, purrs when you stroke her with the
-mouse and reminds you to take breaks. You can create your own cat from a photo (colours are
-picked from the photo), share cats as `.kedi` files, add a second "friend" cat and give them
-accessories. The UI is in Turkish.
+**Lara**, Windows masaüstünde yaşayan pixel art bir kedi. Ekranında dolaşır, pencerelere
+zıplar, uyur, mama ister, oyuncak fare kovalar, fareyle sevince mırlar. Kendi kedinin
+fotoğrafından yeni bir kedi yaratabilir, kedini `.kedi` dosyası olarak paylaşabilirsin.
 
-- **Download:** grab the latest `Lara-….zip` from [Releases](../../releases), unzip, run
-  `Lara.exe` (unsigned: choose *More info → Run anyway*).
-- **From source:** Python 3.11+, `pip install -r requirements.txt`, `pythonw run.py`.
-- **Privacy:** nothing is sent anywhere; data lives in `%APPDATA%\desktop-cat\`.
-- **License:** MIT.
+- **İndir:** [Releases](../../releases) sayfasından son zip'i indir, aç, `Lara.exe`'yi çalıştır.
+- **Dil:** uygulama ilk açılışta sistem dilini seçer; paneldeki **Dil** düğmesiyle
+  Türkçe/İngilizce arasında geçiş yapabilirsin.
+- **Gizlilik:** internete hiçbir şey gönderilmez; veriler `%APPDATA%\desktop-cat\` içinde durur.

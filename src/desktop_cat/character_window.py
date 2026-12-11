@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtWidgets import (QAbstractButton, QFileDialog, QGridLayout, QHBoxLayout,
                                QWidget)
 
+from .i18n import t
 from .cat import State
 from .characters import Character
 from .panel import PanelActions, PixelButton, PixelWindow, _label
@@ -29,7 +30,7 @@ class CharacterCard(QAbstractButton):
         self.setCursor(Qt.PointingHandCursor)
         self.setFont(pixel_font(9))
         self.setFixedSize(108, 112)
-        self.setToolTip(character.name if character else "Fotoğraftan yeni kedi")
+        self.setToolTip(character.name if character else t("Fotoğraftan yeni kedi"))
 
     def paintEvent(self, _e) -> None:
         p = QPainter(self)
@@ -54,7 +55,7 @@ class CharacterCard(QAbstractButton):
             p.drawText(QRect(0, 6, r.width(), THUMB), Qt.AlignCenter, "+")
         p.setPen(QColor(TEXT))
         p.setFont(self.font())
-        text = self.character.name if self.character else "Yeni kedi"
+        text = self.character.name if self.character else t("Yeni kedi")
         text = self.fontMetrics().elidedText(text, Qt.ElideRight, r.width() - 12)
         p.drawText(QRect(0, THUMB + 6, r.width(), r.height() - THUMB - 12), Qt.AlignCenter,
                    text)
@@ -72,16 +73,16 @@ class CharacterWindow(PixelWindow):
     edit_requested = Signal(object)        # Character (düzenle) ya da None (yeni kedi)
 
     def __init__(self, kit: UiKit, actions: PanelActions, parent=None):
-        super().__init__(kit, "Karakterler", parent)
+        super().__init__(kit, t("Karakterler"), parent)
         self.actions = actions
         self.cards: list[CharacterCard] = []
         self.new_card: CharacterCard | None = None
         self._frames: dict[tuple, QPixmap] = {}
 
         root = self.frame_layout()
-        top, _title = self.header("Karakterler")
+        top, _title = self.header(t("Karakterler"))
         root.addLayout(top)
-        root.addWidget(_label("Bir kediye tıkla, ekrandaki kedi o olsun.", 9, soft=True))
+        root.addWidget(_label(t("Bir kediye tıkla, ekrandaki kedi o olsun."), 9, soft=True))
 
         self.grid_host = QWidget()
         self.grid = QGridLayout(self.grid_host)
@@ -90,15 +91,15 @@ class CharacterWindow(PixelWindow):
         root.addWidget(self.grid_host)
 
         bottom = QHBoxLayout()
-        self.edit_btn = PixelButton(kit, "Düzenle", small=True)
+        self.edit_btn = PixelButton(kit, t("Düzenle"), small=True)
         self.edit_btn.clicked.connect(lambda: self.edit_requested.emit(self.actions.character()))
-        self.del_btn = PixelButton(kit, "Sil", small=True)
+        self.del_btn = PixelButton(kit, t("Sil"), small=True)
         self.del_btn.clicked.connect(self._ask_delete)
-        self.export_btn = PixelButton(kit, "Dışa aktar", small=True)
-        self.export_btn.setToolTip("Kediyi .kedi dosyası olarak kaydet, arkadaşına gönder")
+        self.export_btn = PixelButton(kit, t("Dışa aktar"), small=True)
+        self.export_btn.setToolTip(t("Kediyi .kedi dosyası olarak kaydet, arkadaşına gönder"))
         self.export_btn.clicked.connect(self._ask_export)
-        self.import_btn = PixelButton(kit, "İçe al", small=True)
-        self.import_btn.setToolTip("Arkadaşının gönderdiği .kedi dosyasını ekle")
+        self.import_btn = PixelButton(kit, t("İçe al"), small=True)
+        self.import_btn.setToolTip(t("Arkadaşının gönderdiği .kedi dosyasını ekle"))
         self.import_btn.clicked.connect(self._ask_import)
         bottom.addWidget(self.edit_btn)
         bottom.addWidget(self.del_btn)
@@ -107,18 +108,18 @@ class CharacterWindow(PixelWindow):
         bottom.addWidget(self.import_btn)
         root.addLayout(bottom)
         acc_row = QHBoxLayout()
-        acc_row.addWidget(_label("Kafasına takılsın:", 9, soft=True))
+        acc_row.addWidget(_label(t("Kafasına takılsın:"), 9, soft=True))
         self.acc_btn = PixelButton(kit, "", small=True)
-        self.acc_btn.setToolTip("Tıkladıkça sıradaki aksesuar (ekrandaki kedi için)")
+        self.acc_btn.setToolTip(t("Tıkladıkça sıradaki aksesuar (ekrandaki kedi için)"))
         self.acc_btn.clicked.connect(self._next_accessory)
         acc_row.addWidget(self.acc_btn)
         acc_row.addStretch(1)
         root.addLayout(acc_row)
 
         friend_row = QHBoxLayout()
-        friend_row.addWidget(_label("İkinci kedi de dolaşsın:", 9, soft=True))
+        friend_row.addWidget(_label(t("İkinci kedi de dolaşsın:"), 9, soft=True))
         self.friend_btn = PixelButton(kit, "", "paw", small=True)
-        self.friend_btn.setToolTip("Tıkladıkça sıradaki kedi; Yok = tek kedi")
+        self.friend_btn.setToolTip(t("Tıkladıkça sıradaki kedi; Yok = tek kedi"))
         self.friend_btn.clicked.connect(self._next_friend)
         friend_row.addWidget(self.friend_btn)
         friend_row.addStretch(1)
@@ -134,8 +135,8 @@ class CharacterWindow(PixelWindow):
         cr.setContentsMargins(0, 0, 0, 0)
         self.confirm_label = _label("", 9)
         cr.addWidget(self.confirm_label, 1)
-        self.yes_btn = PixelButton(kit, "Evet, sil", small=True)
-        self.no_btn = PixelButton(kit, "Vazgeç", small=True)
+        self.yes_btn = PixelButton(kit, t("Evet, sil"), small=True)
+        self.no_btn = PixelButton(kit, t("Vazgeç"), small=True)
         self.yes_btn.clicked.connect(self._delete)
         self.no_btn.clicked.connect(lambda: self.confirm_row.hide())
         cr.addWidget(self.yes_btn)
@@ -194,7 +195,7 @@ class CharacterWindow(PixelWindow):
     def _show_accessory(self) -> None:
         aid = self.actions.accessory(self.actions.character().id)
         acc = ACCESSORIES.get(aid)
-        self.acc_btn.setText(f"Aksesuar: {acc.label if acc else 'Yok'}")
+        self.acc_btn.setText(t("Aksesuar: {name}", name=t(acc.label) if acc else t("Yok")))
 
     def _next_accessory(self) -> None:
         cid = self.actions.character().id
@@ -208,7 +209,7 @@ class CharacterWindow(PixelWindow):
     # --- arkadaş --------------------------------------------------------------------
     def _show_friend(self) -> None:
         f = self.actions.friend()
-        self.friend_btn.setText(f"Arkadaş: {f.name if f else 'Yok'}")
+        self.friend_btn.setText(t("Arkadaş: {name}", name=f.name if f else t("Yok")))
 
     def _next_friend(self) -> None:
         ids = [""] + [c.id for c in self.actions.characters()]
@@ -221,9 +222,9 @@ class CharacterWindow(PixelWindow):
     # --- paylaşma -------------------------------------------------------------------
     def _ask_export(self) -> None:
         c = self.actions.character()
-        path, _ = QFileDialog.getSaveFileName(self, "Kediyi dışa aktar",
+        path, _ = QFileDialog.getSaveFileName(self, t("Kediyi dışa aktar"),
                                               str(Path.home() / "Desktop" / f"{c.name}.kedi"),
-                                              "Kedi dosyası (*.kedi)")
+                                              t("Kedi dosyası (*.kedi)"))
         if path:
             self.export_to(Path(path))
 
@@ -232,13 +233,13 @@ class CharacterWindow(PixelWindow):
         try:
             export_character(c, path)
         except (OSError, ValueError):
-            self.message.setText("Kaydedilemedi. Başka bir klasör dene.")
+            self.message.setText(t("Kaydedilemedi. Başka bir klasör dene."))
             return
-        self.message.setText(f"{c.name} kaydedildi: {path.name}")
+        self.message.setText(t("{name} kaydedildi: {file}", name=c.name, file=path.name))
 
     def _ask_import(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Kedi içe al", str(Path.home()),
-                                              "Kedi dosyası (*.kedi)")
+        path, _ = QFileDialog.getOpenFileName(self, t("Kedi içe al"), str(Path.home()),
+                                              t("Kedi dosyası (*.kedi)"))
         if path:
             self.import_from(Path(path))
 
@@ -246,16 +247,16 @@ class CharacterWindow(PixelWindow):
         try:
             c = self.actions.import_character(path)
         except ValueError as e:
-            self.message.setText(str(e))
+            self.message.setText(t(str(e)))
             return
         except OSError:
-            self.message.setText("Kaydedilemedi (disk ya da izin sorunu).")
+            self.message.setText(t("Kaydedilemedi (disk ya da izin sorunu)."))
             return
         self.reload()
-        self.message.setText(f"{c.name} eklendi. Tıklayınca ekranda dolaşır.")
+        self.message.setText(t("{name} eklendi. Tıklayınca ekranda dolaşır.", name=c.name))
 
     def _ask_delete(self) -> None:
-        self.confirm_label.setText(f"{self.actions.character().name} silinsin mi?")
+        self.confirm_label.setText(t("{name} silinsin mi?", name=self.actions.character().name))
         self.confirm_row.show()
 
     def _delete(self) -> None:

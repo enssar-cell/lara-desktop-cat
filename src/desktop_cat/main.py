@@ -5,11 +5,13 @@ import random
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QLocale, QProcess, QTimer
 from PySide6.QtGui import QAction, QIcon, QImage, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from . import i18n
+from .i18n import t
 from . import config
 from .cat import State
 from .item_widget import item_images
@@ -26,7 +28,7 @@ from .share import import_character
 from .stats import Stats
 from .ui_kit import UiKit
 from .widget import CatWidget
-from .winapi import set_autostart, single_instance
+from .winapi import release_instance, set_autostart, single_instance
 
 LOCK_NAME = "Local\\desktop-cat-lara"
 SERVER_NAME = "desktop-cat-lara"
@@ -53,6 +55,7 @@ class Lara:
         self.app, self.lock = app, lock
         assets = _assets_dir()
         self.settings = Settings.load()
+        i18n.set_language(i18n.resolve(self.settings.language, QLocale.system().name()))
 
         self.sprite_dir = assets / "sprites"
         self.roster = Roster(self.sprite_dir, self.settings, self._persist)
@@ -79,13 +82,13 @@ class Lara:
         self.tray = QSystemTrayIcon(QIcon(self.sprites.frame(State.IDLE, 0, 1)))
         self.tray.setToolTip(self.roster.current.name)
         menu = QMenu()
-        for text, fn in (("Paneli aç", self.open_panel), ("Mama ver", self.give_food),
-                         ("Oyuncak at", self.throw_toy)):
+        for text, fn in ((t("Paneli aç"), self.open_panel), (t("Mama ver"), self.give_food),
+                         (t("Oyuncak at"), self.throw_toy)):
             a = QAction(text, menu)
             a.triggered.connect(fn)
             menu.addAction(a)
         menu.addSeparator()
-        quit_action = QAction("Çıkış", menu)
+        quit_action = QAction(t("Çıkış"), menu)
         quit_action.triggered.connect(self.quit)
         menu.addAction(quit_action)
         self._menu = menu
@@ -290,6 +293,18 @@ class Lara:
             self.widget.set_scale(s.size / 100)
             if getattr(self, "friend_widget", None) is not None:
                 self.friend_widget.set_scale(s.size / 100)
+
+    def set_language(self, code: str) -> None:
+        """Dili kaydeder ve uygulamayı yeniden başlatır (bütün yazılar yeni dilde kurulsun)."""
+        if code == i18n.LANG:
+            return
+        self.settings.language = code
+        self.settings.save()
+        exe, args = _launch_command()
+        self.quit()
+        release_instance(self.lock)           # yeni kopya kilidi alabilsin
+        self.server.close()
+        QProcess.startDetached(exe, args)
 
     def quit(self) -> None:
         self._save_stats()

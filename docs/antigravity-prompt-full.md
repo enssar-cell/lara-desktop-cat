@@ -1,21 +1,21 @@
-# Antigravity: tam animasyon paketi (4. tur)
+# Antigravity: full animation pack (round 4)
 
-Amaç: bütün pozları baştan, **akıcı döngüler** halinde ve **aynı ölçekte** çizdirmek.
+Goal: redraw every pose from scratch as **smooth loops** and at **the same scale**.
 
-Tek dev sheet yerine **3 görsel** iste. Tek görselde 9 satır olursa kalite düşüyor ve
-kareler küçülüyor. Üçünü de **aynı Antigravity sohbetinde**, sırayla iste.
+Ask for **3 images** instead of one giant sheet. With 9 rows in one image the quality drops and
+the frames get smaller. Ask for all of them **in the same Antigravity chat**, one after another.
 
-Ekle: `<klasör>\lara.jpg`, `lara2.jpg`, `lara_walk_8frames.jpg`.
+Attach: `<folder>\lara.jpg`, `lara2.jpg`, `lara_walk_8frames.jpg` (your cat's reference images).
 
-Kaydet: `<klasör>\paket\A.png`, `B.png`, `C.png`
+Save as: `<folder>\pack\A.png`, `B.png`, `C.png`
 
-Her görselin **ilk satırı tek bir ÖLÇEK karesidir**: hep aynı ayakta duran kedi.
-İçe aktarıcı her görselin ölçeğini bu kareden hesaplar. Böylece `--pixel` değerini
-artık elle denemek gerekmez.
+The **first row of every image is a single SCALE frame**: always the same standing cat.
+The importer works out each image's scale from that frame, so you no longer have to
+guess the `--pixel` value by hand.
 
 ---
 
-## 1) Ortak kurallar: her istemin BAŞINA yapıştır
+## 1) Shared rules: paste at the START of every prompt
 
 ```
 Don't write code. Use your image generation tool.
@@ -41,7 +41,7 @@ LAYOUT RULES (very important):
 
 ---
 
-## 2) Görsel A: yürüme ve koşma (`A.png`)
+## 2) Image A: walk and run (`A.png`)
 
 ```
 Rows (top to bottom):
@@ -72,7 +72,7 @@ Row 2 - RUN (gallop), 6 frames, looping. Same cat size as WALK.
  The tail streams straight back behind the body in all frames.
 ```
 
-## 3) Görsel B: zıplama, tırmanma, tutulma (`B.png`)
+## 3) Image B: jump, climb, being held (`B.png`)
 
 ```
 Rows (top to bottom):
@@ -106,7 +106,7 @@ hind legs dangling, tail hanging down. Slightly annoyed but cute.
  1: still   2: hind legs kick a little   3: still, tail swings   4: front paws wiggle
 ```
 
-## 4) Görsel C: oturma, uyku, miyav, Zzz (`C.png`)
+## 4) Image C: sit, sleep, meow, Zzz (`C.png`)
 
 ```
 Rows (top to bottom):
@@ -130,7 +130,7 @@ pixel letters "Z z z" with a 1px dark outline, about 1/4 of the cat's height,
 floating up a little each frame and the top letter fading out.
 ```
 
-## 5) Görsel D: yeni davranışlar ve eşyalar (`D.png`)
+## 5) Image D: new behaviours and items (`D.png`)
 
 ```
 Rows (top to bottom):
@@ -170,19 +170,19 @@ Row 6 - ITEMS (not the cat, small, same pixel size and outline):
 
 ---
 
-## Sorun çıkarsa Antigravity'ye söylenecekler
+## What to tell Antigravity when something goes wrong
 
-- Kedi satırdan satıra büyüyüp küçülüyorsa:
+- If the cat grows or shrinks from row to row:
   "The cat in every row must be exactly as big as the SCALE frame in row 0."
-- Kareler birbirine değiyorsa: "Put much wider gaps between the frames."
-- Bacaklar karışıyorsa: "Frames 1 and 5 must be mirror poses; legs must clearly alternate."
-- Bir satır kötü çıktıysa yalnızca o satırı yeniden iste. Örnek:
+- If frames touch each other: "Put much wider gaps between the frames."
+- If the legs get tangled: "Frames 1 and 5 must be mirror poses; legs must clearly alternate."
+- If one row came out badly, ask for that row only. For example:
   "Redraw only row 2 (CLIMB) of B.png, same cat, same scale, same layout."
 
-Dört görsel hazır olunca Claude'a haber ver. Claude içe aktarıcıya ölçek karesi desteğini
-ekleyip yeni kare sayılarını (koşma 6, zıplama 6, tırmanma 6 …) uygulamaya bağlar.
+Then import the images with `tools/import_sheet.py` (see `--help` for the row and scale
+options).
 
-## E: Kontrol paneli arayüz kiti (ui.png)
+## E: Control panel UI kit (ui.png)
 
 ```
 Draw a PIXEL ART GAME MENU UI KIT for a cozy desktop-cat app, in the same pixel
@@ -220,16 +220,16 @@ Row 5 - TITLE: 1 object: the word "LARA" in chunky pixel letters, cream with dar
     outline and a small paw print after it, about 80x20.
 ```
 
-## F: Aksesuarlar (F_accessories.png)
+## F: Accessories (F_accessories.png)
 
-Uygulama şu an bu dört aksesuarı koddan çizilmiş basit hallerle gösteriyor. Antigravity'den
-daha güzel hallerini almak için aşağıdaki istemi yapıştır, çıkan görseli
-`F_accessories.png` olarak kaydet ve proje klasöründe şunu çalıştır:
+The app draws these four accessories from simple built-in pixel patterns. To get nicer
+versions from Antigravity, paste the prompt below, save the result as
+`F_accessories.png` and run this in the project folder:
 
-    .venv\Scripts\python tools\import_accessories.py C:\...\F_accessories.png --pixel=3
+    .venv\Scripts\python tools\import_accessories.py <folder>\F_accessories.png --pixel=3
 
-(`--pixel`: görselde bir pixel-art pikselinin kaç ekran pikseli olduğu; parçalar 64 pikselden
-büyük çıkarsa değeri büyüt.) Sonra Lara'yı yeniden başlat; yeni çizimler kendiliğinden kullanılır.
+(`--pixel`: how many screen pixels one pixel-art pixel is in the image; raise it if the pieces
+come out larger than 64 pixels.) Then restart Lara; the new drawings are used automatically.
 
 ```
 Draw 4 tiny PIXEL ART ACCESSORIES for a small pixel-art cat (the cat's head is only

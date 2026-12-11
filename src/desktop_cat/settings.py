@@ -32,6 +32,7 @@ class Settings:
     hunger_on: bool = True      # acıkınca mama istesin
     friend: str = ""            # arkadaş kedinin kimliği ("" = yok)
     accessories: dict = field(default_factory=dict)   # karakter kimliği -> aksesuar
+    language: str = ""          # "tr" / "en"; boş: sistem dilinden seçilir
 
     @classmethod
     def load(cls, path: Path = SETTINGS_PATH) -> "Settings":
@@ -52,6 +53,8 @@ class Settings:
         if s.activity not in ACTIVITY_LEVELS:
             s.activity = "normal"
         s.size = min(max(s.size, config.SIZE_MIN), config.SIZE_MAX)
+        if s.language not in ("tr", "en"):
+            s.language = ""
         s.accessories = {k: v for k, v in s.accessories.items()
                          if isinstance(k, str) and isinstance(v, str) and v}
         return s
