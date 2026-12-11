@@ -138,7 +138,8 @@ _RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 def set_autostart(on: bool, command: str = "", name: str = "Lara") -> None:
     import winreg
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+    # yeni kurulmuş bir hesapta Run anahtarı olmayabilir: yoksa oluştur
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, _RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
         if on:
             winreg.SetValueEx(k, name, 0, winreg.REG_SZ, command)
         else:
